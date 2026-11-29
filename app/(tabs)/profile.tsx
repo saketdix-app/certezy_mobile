@@ -9,6 +9,8 @@ import { ROLE_LABEL } from "../../src/config";
 import { Button, Card } from "../../src/ui";
 import CallSyncCard from "../../src/CallSyncCard";
 import { C } from "../../src/theme";
+import { setUiVersion, useUiVersion } from "../../src/uiVersion";
+import { Segmented } from "../../src/newUi";
 
 export default function Profile() {
   const { user, signOut } = useAuth();
@@ -23,6 +25,7 @@ export default function Profile() {
         <Text style={st.role}>{ROLE_LABEL[user?.role ?? ""] ?? user?.role}</Text>
       </Card>
       <Button kind="secondary" icon="globe-outline" title="Open the full CRM on the web" onPress={() => Linking.openURL("https://certezy.com/login")} />
+      <DesignCard />
       <CallSyncCard />
       <UpdateCard />
       <Text style={st.note}>You stay signed in on this phone. Sign out only if someone else will use it.</Text>
@@ -42,6 +45,29 @@ export default function Profile() {
         <Text style={{ color: C.muted, textDecorationLine: "underline" }}>Sign out of this phone</Text>
       </Pressable>
     </View>
+  );
+}
+
+/** New design or the classic screens (kept on this phone). */
+function DesignCard() {
+  const v = useUiVersion();
+  return (
+    <Card style={{ gap: 8 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+        <Text style={st.designTitle}>Design</Text>
+        <Segmented
+          value={v}
+          onChange={setUiVersion}
+          options={[
+            ["new", "New", "sparkles-outline"],
+            ["classic", "Classic", "arrow-undo-outline"],
+          ]}
+        />
+      </View>
+      <Text style={st.designNote}>
+        {v === "new" ? "Lead board, call logging with outcome and duration, and the sales dashboard." : "The earlier screens. Switch back to New any time."}
+      </Text>
+    </Card>
   );
 }
 
@@ -111,6 +137,8 @@ function UpdateCard() {
 
 const st = StyleSheet.create({
   updateBox: { gap: 6 },
+  designTitle: { fontSize: 16, fontWeight: "800", color: C.navy },
+  designNote: { color: C.muted, fontSize: 13 },
   updateMsg: { textAlign: "center", color: C.muted, fontSize: 13 },
   avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: C.pale, alignItems: "center", justifyContent: "center", marginBottom: 10 },
   avatarText: { fontSize: 26, fontWeight: "800", color: C.primary },

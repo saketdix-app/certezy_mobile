@@ -3,11 +3,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../../src/auth";
 import { C } from "../../src/theme";
 import { useNewLeadsCount } from "../../src/newLeads";
+import { useNewUi } from "../../src/uiVersion";
 
 export default function TabsLayout() {
   const { user } = useAuth();
   const coordinator = user?.role === "exam_coordinator";
   const { count: newLeads } = useNewLeadsCount(!coordinator);
+  const newUi = useNewUi();
   return (
     <Tabs
       screenOptions={{
@@ -25,6 +27,10 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="follow-ups"
         options={{ title: "Follow-ups", href: coordinator ? null : undefined, tabBarIcon: ({ color, size }) => <Ionicons name="calendar-outline" color={color} size={size} /> }}
+      />
+      <Tabs.Screen
+        name="dashboard"
+        options={{ title: "Dashboard", href: newUi && !coordinator ? undefined : null, tabBarIcon: ({ color, size }) => <Ionicons name="bar-chart-outline" color={color} size={size} /> }}
       />
       <Tabs.Screen name="profile" options={{ title: "Profile", tabBarIcon: ({ color, size }) => <Ionicons name="person-circle-outline" color={color} size={size} /> }} />
     </Tabs>
