@@ -28,6 +28,8 @@ import { logOutreach } from "../../src/outreach";
 import { DetailsSheet, StudentSection } from "../../src/LeadStudent";
 import { Button, Card, Chip, Field, Loading, Pill, SectionTitle, Sheet, StageBadge } from "../../src/ui";
 import { C } from "../../src/theme";
+import { useNewUi } from "../../src/uiVersion";
+import { Avatar, CircleAction, STAGE_DOT } from "../../src/newUi";
 
 type Lead = any;
 
@@ -41,7 +43,8 @@ export default function LeadDetail() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [sheet, setSheet] = useState<null | "stage" | "log" | "follow" | "cancelExam" | "whatsappNo" | "coordinator" | "details">(null);
+  const [sheet, setSheet] = useState<null | "stage" | "log" | "note" | "call" | "follow" | "cancelExam" | "whatsappNo" | "coordinator" | "details">(null);
+  const newUi = useNewUi();
   const { user: me } = useAuth();
   const [compose, setCompose] = useState<null | "whatsapp" | "email">(null);
   const [target, setTarget] = useState<string>("");
@@ -108,6 +111,9 @@ export default function LeadDetail() {
       <Stack.Screen options={{ title: lead.name }} />
 
       {/* ── Header ── */}
+      {newUi ? (
+        <NewHeader lead={lead} access={access} pending={pending} onSheet={setSheet} onCompose={setCompose} />
+      ) : (
       <Card>
         <View style={st.rowBetween}>
           <Text style={st.name}>{lead.name}</Text>
@@ -149,6 +155,7 @@ export default function LeadDetail() {
           ) : null}
         </View>
       </Card>
+      )}
 
       {lead.payment_alert ? (
         <View style={st.alert}>
@@ -196,7 +203,14 @@ export default function LeadDetail() {
       {/* ── Log & schedule ── */}
       <SectionTitle>Log & schedule</SectionTitle>
       <View style={st.wrap}>
-        <Button small icon="create-outline" title="Log call / note" onPress={() => setSheet("log")} />
+        {newUi ? (
+          <>
+            <Button small icon="call-outline" title="Log call" onPress={() => setSheet("call")} />
+            <Button small kind="secondary" icon="create-outline" title="Note / message" onPress={() => setSheet("log")} />
+          </>
+        ) : (
+          <Button small icon="create-outline" title="Log call / note" onPress={() => setSheet("log")} />
+        )}
         {access.follow_ups !== false && <Button small kind="secondary" icon="alarm-outline" title="Schedule follow-up" onPress={() => setSheet("follow")} />}
       </View>
 
@@ -334,6 +348,10 @@ export default function LeadDetail() {
       )}
 
       {/* ── Timeline ── */}
+      {newUi ? (
+        <NewTimeline activities={lead.activities ?? []} />
+      ) : (
+      <>
       <SectionTitle>Activity</SectionTitle>
       <Card>
         {(lead.activities ?? []).length === 0 ? (
@@ -359,6 +377,8 @@ export default function LeadDetail() {
           ))
         )}
       </Card>
+      </>
+      )}
 
       <WhatsAppNumberSheet
         visible={sheet === "whatsappNo"}
@@ -404,6 +424,8 @@ export default function LeadDetail() {
           )
         }
       />
+      <CallSheet visible={sheet === "call"} lead={lead} busy={busy} onClose={() => setSheet(null)} onSave={(body) => run(() => api(`/crm/leads/${lead.id}/activities`, { method: "POST", body }), "Call logged")} />
+      <LogSheet visible={sheet === "note"} initialType="note" busy={busy} onClose={() => setSheet(null)} onSave={(body) => run(() => api(`/crm/leads/${lead.id}/activities`, { method: "POST", body }))} />
       <LogSheet visible={sheet === "log"} busy={busy} onClose={() => setSheet(null)} onSave={(body) => run(() => api(`/crm/leads/${lead.id}/activities`, { method: "POST", body }))} />
       <FollowSheet visible={sheet === "follow"} busy={busy} onClose={() => setSheet(null)} onSave={(body) => run(() => api(`/crm/leads/${lead.id}/follow-ups`, { method: "POST", body }), "Follow-up scheduled")} />
       <CancelExamSheet
@@ -620,15 +642,15 @@ function StageSheet({ visible, lead, target, busy, onClose, onSave }: { visible:
   );
 }
 
-function LogSheet({ visible, busy, onClose, onSave }: { visible: boolean; busy: boolean; onClose: () => void; onSave: (b: any) => void }) {
-  const [type, setType] = useState("call");
+function LogSheet({ visible, busy, onClose, onSave, initialType = "call" }: { visible: boolean; busy: boolean; onClose: () => void; onSave: (b: any) => void; initialType?: string }) {
+  const [type, setType] = useState(initialType);
   const [text, setText] = useState("");
   useEffect(() => {
     if (visible) {
-      setType("call");
+      setType(initialType);
       setText("");
     }
-  }, [visible]);
+  }, [visible, initialType]);
   return (
     <Sheet visible={visible} title="Log activity" onClose={onClose}>
       <View style={[st.wrap, { marginBottom: 12 }]}>
@@ -736,6 +758,11 @@ const st = StyleSheet.create({
   rowLabel: { color: C.muted, fontSize: 14 },
   rowValue: { color: C.ink, fontSize: 14, fontWeight: "700", flexShrink: 1, textAlign: "right" },
   tl: { paddingVertical: 10 },
+  circles: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-around", rowGap: 10, marginTop: 14 },
+  summary: { marginTop: 10, borderColor: C.paleLine, backgroundColor: "#F7FAFD" },
+  sumLine: { color: C.ink, fontSize: 13.5, lineHeight: 20, marginTop: 2 },
+  month: { fontSize: 14, fontWeight: "800", color: C.navy, marginTop: 4 },
+  callGrid: { flexDirection: "row", gap: 8, marginTop: 10, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 8 },
   tlTitle: { fontWeight: "700", color: C.ink },
 });
 
@@ -780,6 +807,227 @@ function CoordinatorSheet({ visible, lead, busy, onClose, onSave }: { visible: b
           <Button kind="secondary" title="Remove coordinator" disabled={busy} onPress={() => onSave(null)} />
         </View>
       ) : null}
+    </Sheet>
+  );
+}
+
+// ── New design ─────────────────────────────────────────────────────────────
+
+const CALL_OUTCOMES = ["Connected", "No answer", "Busy", "Left voicemail", "Call back later", "Wrong number"];
+const DIRECTION: Record<string, string> = { outbound: "Outbound", inbound: "Inbound" };
+const TL_TABS: [string, string, string[] | null][] = [
+  ["all", "Activity", null],
+  ["note", "Notes", ["note"]],
+  ["call", "Calls", ["call"]],
+  ["message", "Messages", ["message", "email", "whatsapp", "whatsapp_in", "whatsapp_api"]],
+  ["status", "Status", ["status_change", "exam_scheduled", "exam_rescheduled", "exam_cancelled", "exam_completed", "application_update", "payment_done", "payment_due"]],
+];
+const TOUCH = ["call", "message", "email", "whatsapp", "whatsapp_in", "whatsapp_api", "note"];
+const monthOf = (d: string) => new Date(d).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+
+/** Avatar, name and stage; round quick actions; a short summary. */
+function NewHeader({ lead, access, pending, onSheet, onCompose }: { lead: Lead; access: any; pending: any[]; onSheet: (s: any) => void; onCompose: (c: "whatsapp" | "email") => void }) {
+  const last = (lead.activities ?? []).find((a: any) => TOUCH.includes(a.type));
+  return (
+    <>
+      <Card>
+        <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
+          <Avatar name={lead.name} size={56} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={st.name} numberOfLines={2}>{lead.name}</Text>
+            <Text style={[st.meta, { marginTop: 2, textTransform: "none" }]} numberOfLines={1}>{lead.course_title || "No course yet"}</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 }}>
+              <StageBadge stage={lead.stage} />
+              {lead.owner_name ? (
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 1 }}>
+                  <Avatar name={lead.owner_name} size={16} />
+                  <Text style={st.metaSmall} numberOfLines={1}>{lead.owner_name}</Text>
+                </View>
+              ) : null}
+            </View>
+          </View>
+        </View>
+        {lead.phone || lead.email ? (
+          <Text style={[st.metaSmall, { marginTop: 10 }]} selectable>
+            {[lead.phone, lead.email].filter(Boolean).join("  ·  ")}
+          </Text>
+        ) : null}
+        <View style={st.circles}>
+          {lead.phone ? <CircleAction icon="call" label="Call" onPress={() => Linking.openURL(`tel:${lead.phone}`)} /> : null}
+          <CircleAction icon="create-outline" label="Log call" onPress={() => onSheet("call")} />
+          {whatsappNumberOf(lead) ? <CircleAction icon="logo-whatsapp" label="WhatsApp" color={CONTACT.whatsapp} onPress={() => onCompose("whatsapp")} /> : null}
+          {lead.email ? <CircleAction icon="mail-outline" label="Email" color={CONTACT.email} onPress={() => onCompose("email")} /> : null}
+          <CircleAction icon="document-text-outline" label="Note" onPress={() => onSheet("note")} />
+          {access.follow_ups !== false ? <CircleAction icon="alarm-outline" label="Follow-up" onPress={() => onSheet("follow")} /> : null}
+        </View>
+        <View style={st.infoBox}>
+          <View style={[st.rowBetween, { paddingVertical: 4 }]}>
+            <Text style={st.rowLabel}>WhatsApp</Text>
+            <Pressable disabled={!access.edit} onPress={() => onSheet("whatsappNo")} hitSlop={8}>
+              <Text style={[st.rowValue, access.edit && { color: C.primary }]}>{lead.whatsapp_number || (access.edit ? "Add number" : "Same as phone")}</Text>
+            </Pressable>
+          </View>
+          <Row label="Source" value={`${lead.source} · added ${fmtDate(lead.created_at)}`} />
+          {access.edit ? (
+            <Pressable onPress={() => onSheet("details")} style={{ paddingTop: 6 }} hitSlop={8} accessibilityRole="button">
+              <Text style={{ color: C.primary, fontWeight: "700" }}>Edit name, email or course ›</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      </Card>
+      <Card style={st.summary}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 7, marginBottom: 6 }}>
+          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: STAGE_DOT[lead.stage] ?? C.faint }} />
+          <Text style={st.blockTitle}>Lead summary</Text>
+        </View>
+        <Text style={st.sumLine}>
+          In <Text style={{ fontWeight: "800" }}>{stageLabel(lead.stage)}</Text> since {fmtDate(lead.stage_changed_at ?? lead.created_at)}.
+        </Text>
+        <Text style={st.sumLine}>
+          {last ? (
+            <>
+              Last touch: <Text style={{ fontWeight: "800" }}>{activityTitle(last)}</Text> by {last.actor_name ?? "System"}, {ago(last.meta?.occurred_at ?? last.created_at)}.
+            </>
+          ) : (
+            "No call, message or note yet."
+          )}
+        </Text>
+        {lead.ticket_size != null ? (
+          <Text style={st.sumLine}>
+            Ticket <Text style={{ fontWeight: "800" }}>{money(lead.ticket_size, lead.ticket_currency)}</Text>
+            {lead.payment_status === "done" ? ", paid." : ", payment due."}
+          </Text>
+        ) : null}
+        <Text style={[st.sumLine, pending[0] && isOverdue(pending[0].due_at) && { color: C.red, fontWeight: "700" }]}>
+          {pending[0] ? `Next follow-up ${fmtDateTime(pending[0].due_at)}${isOverdue(pending[0].due_at) ? " (overdue)" : ""}.` : "No follow-up scheduled."}
+        </Text>
+      </Card>
+    </>
+  );
+}
+
+/** Timeline as cards by month, with Activity / Notes / Calls / Messages / Status filters. */
+function NewTimeline({ activities }: { activities: any[] }) {
+  const [tab, setTab] = useState("all");
+  const types = TL_TABS.find(([k]) => k === tab)?.[2];
+  const items = activities.filter((a) => !types || types.includes(a.type)).slice(0, 80);
+  const groups: [string, any[]][] = [];
+  for (const a of items) {
+    const m = monthOf(a.meta?.occurred_at ?? a.created_at);
+    if (groups.at(-1)?.[0] !== m) groups.push([m, []]);
+    groups.at(-1)![1].push(a);
+  }
+  return (
+    <>
+      <SectionTitle>Timeline</SectionTitle>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 7, paddingBottom: 10 }}>
+        {TL_TABS.map(([k, label]) => (
+          <Chip key={k} label={label} active={tab === k} onPress={() => setTab(k)} />
+        ))}
+      </ScrollView>
+      {groups.length === 0 ? <Text style={st.metaSmall}>Nothing here yet.</Text> : null}
+      {groups.map(([month, list]) => (
+        <View key={month} style={{ gap: 8, marginBottom: 6 }}>
+          <Text style={st.month}>{month}</Text>
+          {list.map((a) => (
+            <Card key={a.id} style={{ padding: 12 }}>
+              <View style={st.rowBetween}>
+                <Text style={[st.tlTitle, { flex: 1 }]}>{a.type === "call" ? "Logged call" : activityTitle(a)}</Text>
+                <Text style={st.metaSmall}>{fmtDateTime(a.meta?.occurred_at ?? a.created_at)}</Text>
+              </View>
+              {a.actor_name ? <Text style={[st.metaSmall, { marginTop: 1 }]}>{a.actor_name}</Text> : null}
+              {a.body ? <Text style={st.body}>{a.body}</Text> : null}
+              {a.type === "repeat_enquiry"
+                ? answerEntries(a.meta?.answers).map(([label, value]) => (
+                    <Text key={label} style={st.body}>
+                      <Text style={{ fontWeight: "700" }}>{label}: </Text>
+                      {value}
+                    </Text>
+                  ))
+                : null}
+              {a.type === "call" && (a.meta?.outcome || a.meta?.direction || a.meta?.duration_min != null) ? (
+                <View style={st.callGrid}>
+                  {[
+                    ["Outcome", a.meta?.outcome],
+                    ["Direction", DIRECTION[a.meta?.direction]],
+                    ["Duration", a.meta?.duration_min != null ? `${a.meta.duration_min} min` : null],
+                  ].map(([k, v]) => (
+                    <View key={k} style={{ flex: 1 }}>
+                      <Text style={st.metaSmall}>{k}</Text>
+                      <Text style={[st.rowValue, { textAlign: "left" }]}>{v ?? "—"}</Text>
+                    </View>
+                  ))}
+                </View>
+              ) : null}
+            </Card>
+          ))}
+        </View>
+      ))}
+    </>
+  );
+}
+
+/** Log a call: outcome, direction, when, how long, what was said. */
+function CallSheet({ visible, lead, busy, onClose, onSave }: { visible: boolean; lead: Lead; busy: boolean; onClose: () => void; onSave: (b: any) => void }) {
+  const [outcome, setOutcome] = useState("Connected");
+  const [direction, setDirection] = useState("outbound");
+  const [when, setWhen] = useState(new Date());
+  const [duration, setDuration] = useState("");
+  const [text, setText] = useState("");
+  useEffect(() => {
+    if (!visible) return;
+    setOutcome("Connected");
+    setDirection("outbound");
+    setWhen(new Date());
+    setDuration("");
+    setText("");
+  }, [visible]);
+  const save = () => {
+    if (when.getTime() > Date.now() + 60e3) return Alert.alert("Check the time", "The call time can't be in the future.");
+    const mins = duration.trim() === "" ? null : Number(duration);
+    if (mins != null && !(Number.isInteger(mins) && mins >= 0 && mins <= 600)) return Alert.alert("Check the duration", "Minutes, 0 to 600.");
+    onSave({
+      type: "call",
+      body: text.trim() || `${outcome} (${direction} call)`,
+      outcome,
+      direction,
+      duration_min: mins,
+      occurred_at: when.toISOString(),
+    });
+  };
+  return (
+    <Sheet visible={visible} title={`Log call · ${lead.name}`} onClose={onClose}>
+      <Text style={st.label}>Call outcome</Text>
+      <View style={[st.wrap, { marginBottom: 12 }]}>
+        {CALL_OUTCOMES.map((o) => (
+          <Chip key={o} label={o} active={outcome === o} onPress={() => setOutcome(o)} />
+        ))}
+      </View>
+      <Text style={st.label}>Direction</Text>
+      <View style={[st.wrap, { marginBottom: 12 }]}>
+        <Chip label="Outbound" active={direction === "outbound"} onPress={() => setDirection("outbound")} />
+        <Chip label="Inbound" active={direction === "inbound"} onPress={() => setDirection("inbound")} />
+      </View>
+      <View style={{ flexDirection: "row", gap: 10, alignItems: "flex-end" }}>
+        <View style={{ flex: 1.3, marginBottom: 12 }}>
+          <Text style={st.label}>When</Text>
+          <Button
+            kind="secondary"
+            small
+            icon="time-outline"
+            title={fmtDateTime(when.toISOString())}
+            onPress={async () => {
+              const d = await pickDateTime(when);
+              if (d) setWhen(d);
+            }}
+          />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Field label="Minutes" value={duration} onChangeText={setDuration} keyboardType="number-pad" placeholder="e.g. 10" />
+        </View>
+      </View>
+      <Field label="What was discussed" value={text} onChangeText={setText} multiline placeholder="Describe the call…" />
+      <Button title="Log call" icon="checkmark" busy={busy} onPress={save} />
     </Sheet>
   );
 }
