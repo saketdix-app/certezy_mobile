@@ -4,6 +4,7 @@ import * as Device from "expo-device";
 import * as SecureStore from "expo-secure-store";
 import Constants from "expo-constants";
 import { api } from "./api";
+import { openChat } from "./chat";
 
 /**
  * Phone notifications: the server pushes every CRM notification (new lead
@@ -12,14 +13,25 @@ import { api } from "./api";
 const KEY = "certezy.pushToken";
 
 // Show notifications even while the app is open
+// (except a Team Chat message for the chat that is open on screen)
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
+  handleNotification: async (n) => {
+    const d: any = n?.request?.content?.data ?? {};
+    const quiet = d.type === "chat" && Number(d.room_id) === openChat();
+    return {
+      shouldShowBanner: !quiet,
+      shouldShowList: !quiet,
+      shouldPlaySound: !quiet,
+      shouldSetBadge: false,
+    };
+  },
 });
+
+/** Which Team Chat a notification is about (data.room_id), if any. */
+export const chatIdOf = (n?: Notifications.Notification | null): number | null => {
+  const d: any = n?.request?.content?.data ?? {};
+  return d.type === "chat" && d.room_id ? Number(d.room_id) : null;
+};
 
 export async function registerForPush(): Promise<string | null> {
   try {

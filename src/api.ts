@@ -50,6 +50,8 @@ export async function setRefreshToken(t: string | null | undefined) {
   else await SecureStore.deleteItemAsync(REFRESH_KEY);
 }
 export const getRefreshToken = () => refreshToken;
+/** The current access token (for the Team Chat live connection). */
+export const getToken = () => token;
 
 const renew = () => {
   if (!refreshing) {
