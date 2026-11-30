@@ -9,6 +9,7 @@ import { chatIdOf, leadIdOf } from "../src/push";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "../src/auth";
 import { Loading } from "../src/ui";
+import DateTimeHost from "../src/DateTimeHost";
 import { C } from "../src/theme";
 
 /** Signed out → login; signed in → the tabs. */
@@ -85,6 +86,7 @@ export default function RootLayout() {
       <AuthProvider>
         <StatusBar style="light" />
         <Gate />
+        <DateTimeHost />
       </AuthProvider>
     </SafeAreaProvider>
   );
