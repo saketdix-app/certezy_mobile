@@ -2,13 +2,13 @@
   "expo": {
     "name": "CERTEZY Team",
     "slug": "certezy-team",
-    "version": "1.9.0",
+    "version": "1.10.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "android": {
       "package": "com.certezy.team",
-      "versionCode": 11,
+      "versionCode": 12,
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -30,6 +30,14 @@
           "icon": "./assets/notification-icon.png",
           "color": "#2F6496",
           "defaultChannel": "leads"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow CERTEZY Team to pick photos to send in Team Chat.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ]
     ],
