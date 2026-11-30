@@ -37,7 +37,9 @@
     "build:android": "npx eas-cli build -p android --profile production",
     "submit:android": "npx eas-cli submit -p android --profile production",
     "build:apk": "npx eas-cli build -p android --profile preview",
-    "update:app": "npx eas-cli update --channel preview"
+    "update:app": "npx eas-cli update --channel preview",
+    "build:ios": "npx eas-cli build -p ios --profile app-store",
+    "submit:ios": "npx eas-cli submit -p ios --profile app-store --latest"
   },
   "private": true
 }

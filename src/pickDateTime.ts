@@ -1,9 +1,18 @@
-import { Platform } from "react-native";
+import { DeviceEventEmitter, Platform } from "react-native";
 import { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 
-/** Android: pick a date, then a time. Resolves null if cancelled. */
+export const PICK_EVENT = "certezy.pickDateTime";
+export type PickRequest = { initial: Date; dateOnly: boolean; resolve: (d: Date | null) => void };
+
+/**
+ * Pick a date (and time). Resolves null if cancelled.
+ *  • Android: the system date dialog, then the time dialog.
+ *  • iPhone / iPad / Mac: a sheet with a calendar and time (DateTimeHost, in the root layout).
+ */
 export function pickDateTime(initial = new Date(), { dateOnly = false } = {}): Promise<Date | null> {
-  if (Platform.OS !== "android") return Promise.resolve(initial);
+  if (Platform.OS !== "android") {
+    return new Promise((resolve) => DeviceEventEmitter.emit(PICK_EVENT, { initial, dateOnly, resolve } as PickRequest));
+  }
   return new Promise((resolve) => {
     DateTimePickerAndroid.open({
       value: initial,
