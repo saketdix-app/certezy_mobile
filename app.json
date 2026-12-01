@@ -13,7 +13,9 @@
       "icon": "./assets/icon-ios.png",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "NSPhotoLibraryUsageDescription": "Allow CERTEZY Team to pick photos to send in Team Chat."
+        "NSPhotoLibraryUsageDescription": "Allow CERTEZY Team to pick photos to send in Team Chat.",
+        "UIStatusBarStyle": "UIStatusBarStyleLightContent",
+        "UIViewControllerBasedStatusBarAppearance": false
       }
     },
     "android": {
@@ -58,7 +60,8 @@
           "resizeMode": "contain",
           "backgroundColor": "#FFFFFF"
         }
-      ]
+      ],
+      "./plugins/withSceneLifecycle"
     ],
     "scheme": "certezyteam",
     "backgroundColor": "#F4F8FC",
