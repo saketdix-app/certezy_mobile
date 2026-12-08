@@ -16,7 +16,7 @@ const ACT_TYPES: [string, string][] = [
   ["email", "Emails"],
   ["note", "Notes"],
 ];
-const PIPE = ["new", "attempting_contact", "in_conversation", "application", "exam_scheduled", "no_response", "on_hold"];
+const PIPE = ["new", "attempting_contact", "in_conversation", "prospect", "application", "exam_scheduled", "no_response", "on_hold"];
 const monthLabel = (m: string) => new Date(`${m}-01T00:00:00`).toLocaleDateString("en-IN", { month: "short" });
 
 /** Sales dashboard (new design): headline numbers, won by month, pipeline, activity, exam forecast. */

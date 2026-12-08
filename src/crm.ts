@@ -5,6 +5,7 @@ export const STAGES: [string, string, string, string][] = [
   ["new", "New Leads", "#F0F9FF", "#0369A1"],
   ["attempting_contact", "Attempting Contact", "#EEF2FF", "#4338CA"],
   ["in_conversation", "In Conversation", "#F5F3FF", "#6D28D9"],
+  ["prospect", "Prospect", "#F0FDFA", "#0F766E"],
   ["application", "Application", "#EAF2F9", "#275382"],
   ["exam_scheduled", "Exam Scheduled", "#FFFBEB", "#92400E"],
   ["course_done", "Course Done", "#ECFDF5", "#047857"],

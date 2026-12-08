@@ -33,6 +33,7 @@ export const STAGE_DOT: Record<string, string> = {
   new: "#0ea5e9",
   attempting_contact: "#6366f1",
   in_conversation: "#8b5cf6",
+  prospect: "#0d9488",
   application: "#2f6496",
   exam_scheduled: "#d97706",
   course_done: "#059669",
