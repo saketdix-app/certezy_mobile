@@ -14,7 +14,7 @@ import { C } from "../../src/theme";
 
 type QueueLead = { id: number; name: string; phone?: string; whatsapp_number?: string; stage: string; source?: string; created_at: string; is_new?: boolean; last_discussion_at?: string | null };
 // Stages shown on the pipeline bar (working stages, in tab order)
-const PIPE = ["new", "attempting_contact", "in_conversation", "application", "exam_scheduled", "no_response", "on_hold"];
+const PIPE = ["new", "attempting_contact", "in_conversation", "prospect", "application", "exam_scheduled", "no_response", "on_hold"];
 
 type FollowUp = { id: number; lead_id: number; due_at: string; type: string; note?: string; lead_name: string; stage: string; course_title?: string };
 
